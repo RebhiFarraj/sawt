@@ -42,7 +42,7 @@ header img{width:52px;height:52px;border-radius:14px}
   <img src="icon-192.png" alt="">
   <div>
     <h1>صوت إلى نص</h1>
-    <p class="soft">مجاني، والتحويل يصير على تلفونك نفسه، وما بيطلع صوتك لأي مكان.</p>
+    <p class="soft">مجاني، ويتم التحويل على هاتفك نفسه، ولا يخرج صوتك إلى أي مكان.</p>
   </div>
 </header>
 <p id="net" class="soft"></p>
@@ -104,12 +104,12 @@ header img{width:52px;height:52px;border-radius:14px}
 </style>
 <h2>ملفاتي</h2>
 <div id="list"></div>
-<p id="empty">لسا ما في ملفات. سجّل أو ارفع ملف وبيطلع هون.</p>
+<p id="empty">لا توجد ملفات بعد. سجّل أو ارفع ملفاً وسيظهر هنا.</p>
 
 <style>
 #ed{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:5}
 #ed .in{max-width:720px;margin:0 auto;padding:16px}
-#ed h3{font-size:22px;margin:4px 0 12px;overflow-wrap:anywhere}
+#ed h3{font-size:22px;margin:4px 0 12px;overflow-wrap:anywhere;text-align:right}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .lbl{font-size:14px;color:var(--soft);margin-top:14px;display:block}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#0a2540;border-radius:12px;padding:10px 18px;font-weight:600;display:none;z-index:9}
@@ -117,15 +117,15 @@ header img{width:52px;height:52px;border-radius:14px}
 <section id="ed" role="dialog" aria-modal="true" aria-labelledby="edName">
   <div class="in">
     <div class="row"><button id="edClose" type="button">→ رجوع</button></div>
-    <h3 id="edName"></h3>
-    <label class="lbl" for="edOrig">النص الأصلي (ما بيتغيّر)</label>
+    <h3 id="edName" dir="ltr"></h3>
+    <label class="lbl" for="edOrig">النص الأصلي (لا يتغيّر)</label>
     <textarea id="edOrig" rows="8" readonly dir="auto"></textarea>
     <div class="row">
       <button type="button" data-act="copyO">نسخ</button>
       <button type="button" data-act="dlO">تنزيل</button>
       <button type="button" data-act="shareO">مشاركة</button>
     </div>
-    <label class="lbl" for="edCorr">النسخة المصححة — صحّح فيها اللي بدك إياه</label>
+    <label class="lbl" for="edCorr">النسخة المصححة — صحّح فيها ما تريد</label>
     <textarea id="edCorr" rows="10" dir="auto"></textarea>
     <div class="row">
       <button class="main" type="button" data-act="save">حفظ النسخة المصححة</button>

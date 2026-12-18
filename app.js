@@ -41,7 +41,7 @@ worker.onmessage = (e) => {
     progressFiles[m.file] = m;
     let l = 0, t = 0;
     for (const f of Object.values(progressFiles)) { l += f.loaded || 0; t += f.total || 0; }
-    showWork('تنزيل النموذج (مرة وحدة بس)...', t ? l / t : 0,
+    showWork('تنزيل النموذج (مرة واحدة فقط)...', t ? l / t : 0,
       `${(l / 1048576).toFixed(0)} من ${(t / 1048576).toFixed(0)} MB`);
   } else if (pending) {
     const p = pending; pending = null;
@@ -93,7 +93,7 @@ async function transcribe(blob, name) {
     showWork('تجهيز الصوت...', 0);
     let audio;
     try { audio = await decode(blob); }
-    catch { throw new Error('ما قدرت أقرأ الملف. جرّب ملف mp3 أو m4a أو mp4.'); }
+    catch { throw new Error('تعذّرت قراءة الملف. جرّب ملف mp3 أو m4a أو mp4.'); }
 
     progressFiles = {};
     showWork('تحميل النموذج...', 0);
@@ -101,22 +101,23 @@ async function transcribe(blob, name) {
 
     const parts = splitAtSilence(audio, SR);
     const texts = [];
-    const t0 = Date.now();
+    const t0 = Date.now();  // وقت التحويل فقط، بدون تنزيل النموذج
     for (let i = 0; i < parts.length; i++) {
       const left = i ? ((Date.now() - t0) / i) * (parts.length - i) : 0;
-      showWork('جاري التحويل لكتابة... خلّي الشاشة مفتوحة', i / parts.length,
-        `مقطع ${i + 1} من ${parts.length}` + (i ? ` — باقي تقريباً ${Math.ceil(left / 60000)} دقيقة` : ''));
+      showWork('جارٍ التحويل إلى نص... أبقِ الشاشة مفتوحة', i / parts.length,
+        `مقطع ${i + 1} من ${parts.length}` + (i ? ` — المتبقي تقريباً ${Math.ceil(left / 60000)} دقيقة` : ''));
       if (isSilent(parts[i])) continue;
       const seg = parts[i].slice();
       const r = await ask({ type: 'run', id: i, audio: seg, language: $('lang').value }, [seg.buffer]);
       if (r.text) { texts.push(r.text); $('live').textContent = texts.join('\n'); }
     }
     const text = texts.join('\n');
+    const secs = Math.round((Date.now() - t0) / 1000);
     const file = { id: Date.now().toString(36), name: await uniqueName(name), text, corrected: null, created: Date.now() };
     await putFile(file);
     hideWork();
     await render();
-    toast('✅ انحفظ: ' + file.name);
+    toast(`✅ تم الحفظ: ${file.name} — مدة التحويل ${secs} ثانية`);
     openEditor(file.id);
   } catch (err) {
     showWork('⚠️ ' + err.message, 0, '');
@@ -139,7 +140,7 @@ $('rec').addEventListener('click', async () => {
   if (rec && rec.state === 'recording') { rec.stop(); return; }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch { toast('لازم تسمح للتطبيق يستخدم المايك'); return; }
+  catch { toast('يجب السماح للتطبيق باستخدام الميكروفون'); return; }
   chunks = [];
   rec = new MediaRecorder(stream);
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -152,7 +153,7 @@ $('rec').addEventListener('click', async () => {
     transcribe(new Blob(chunks, { type: rec.mimeType }), name);
   };
   rec.start(1000);
-  $('rec').classList.add('on'); $('recLabel').textContent = 'وقّف';
+  $('rec').classList.add('on'); $('recLabel').textContent = 'إيقاف';
   const s = Date.now();
   tick = setInterval(() => {
     const t = Math.floor((Date.now() - s) / 1000);
@@ -176,7 +177,8 @@ async function render() {
   for (const f of files) {
     const row = document.createElement('div'); row.className = 'item';
     const t = document.createElement('div'); t.className = 't';
-    const b = document.createElement('b'); b.textContent = f.name + '.txt';
+    const b = document.createElement('b');
+    const nm = document.createElement('bdi'); nm.dir = 'ltr'; nm.textContent = f.name + '.txt'; b.append(nm);
     if (f.corrected != null) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'مصحح'; b.append(tag); }
     const s = document.createElement('span'); s.className = 'soft';
     s.textContent = new Date(f.created).toLocaleString('ar') + ' · ' + f.text.split(/\s+/).filter(Boolean).length + ' كلمة';
@@ -212,10 +214,10 @@ async function share(name, text) {
   try {
     if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], title: name });
     else await navigator.share({ title: name, text });
-  } catch (e) { if (e.name !== 'AbortError') toast('المشاركة مش مدعومة هون، استخدم تنزيل'); }
+  } catch (e) { if (e.name !== 'AbortError') toast('المشاركة غير مدعومة هنا، استخدم زر التنزيل'); }
 }
 async function copy(text) {
-  try { await navigator.clipboard.writeText(text); toast('انسخ ✓'); } catch { toast('ما قدرت أنسخ'); }
+  try { await navigator.clipboard.writeText(text); toast('تم النسخ ✓'); } catch { toast('تعذّر النسخ'); }
 }
 
 document.querySelector('#ed').addEventListener('click', async (e) => {
@@ -230,11 +232,11 @@ document.querySelector('#ed').addEventListener('click', async (e) => {
   if (act === 'shareC') share(cName, cText);
   if (act === 'save') {
     cur.corrected = cText; await putFile(cur); await render();
-    toast('✅ انحفظ ' + cName + '.txt — والأصلي ما تغيّر');
+    toast('✅ تم حفظ ' + cName + '.txt — والأصلي لم يتغيّر');
   }
   if (act === 'del') {
-    if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'متأكد؟ اكبس مرة ثانية للحذف'; return; }
-    await delFile(cur.id); $('ed').style.display = 'none'; cur = null; await render(); toast('انحذف');
+    if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'هل أنت متأكد؟ اضغط مرة أخرى للحذف'; return; }
+    await delFile(cur.id); $('ed').style.display = 'none'; cur = null; await render(); toast('تم الحذف');
   }
 });
 
@@ -246,7 +248,7 @@ for (const id of ['lang', 'model']) {
 
 // ---------- العمل بدون نت ----------
 function netNote() {
-  $('net').textContent = navigator.onLine ? '' : 'أنت بدون نت — التطبيق شغّال إذا النموذج منزّل قبل.';
+  $('net').textContent = navigator.onLine ? '' : 'أنت غير متصل بالإنترنت — يعمل التطبيق إذا كان النموذج منزّلاً مسبقاً.';
 }
 addEventListener('online', netNote); addEventListener('offline', netNote); netNote();
 
