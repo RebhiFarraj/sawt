@@ -25,6 +25,11 @@ const getFile = (id) => store('readonly', (s) => s.get(id));
 const putFile = (f) => store('readwrite', (s) => s.put(f));
 const delFile = (id) => store('readwrite', (s) => s.delete(id));
 
+// اسم الملف للعرض فقط: علامة اتجاه غير مرئية قبل الأرقام حتى يظهر التاريخ بالترتيب الصحيح
+const showName = (n) => (n + '.txt').replace(/(\d+)/g, '\u200E$1');
+// صيغة العدد بالفصحى: كلمة، كلمتان، كلمات
+const wordsLabel = (n) => n === 1 ? 'كلمة واحدة' : n === 2 ? 'كلمتان' : (n % 100 >= 3 && n % 100 <= 10) ? `${n} كلمات` : `${n} كلمة`;
+
 // ---------- رسائل صغيرة ----------
 function toast(t) {
   const el = $('toast'); el.textContent = t; el.style.display = 'block';
@@ -178,10 +183,11 @@ async function render() {
     const row = document.createElement('div'); row.className = 'item';
     const t = document.createElement('div'); t.className = 't';
     const b = document.createElement('b');
-    const nm = document.createElement('bdi'); nm.dir = 'ltr'; nm.textContent = f.name + '.txt'; b.append(nm);
+    b.dir = 'ltr'; b.style.textAlign = 'right';
+    const nm = document.createElement('bdi'); nm.textContent = showName(f.name).replace(/\.txt$/, ''); b.append(nm);
     if (f.corrected != null) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'مصحح'; b.append(tag); }
     const s = document.createElement('span'); s.className = 'soft';
-    s.textContent = new Date(f.created).toLocaleString('ar') + ' · ' + f.text.split(/\s+/).filter(Boolean).length + ' كلمة';
+    s.textContent = new Date(f.created).toLocaleString('ar') + ' · ' + wordsLabel(f.text.split(/\s+/).filter(Boolean).length);
     t.append(b, s);
     const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'فتح / تصحيح';
     btn.onclick = () => openEditor(f.id);
@@ -194,7 +200,7 @@ let cur = null;
 async function openEditor(id) {
   cur = await getFile(id);
   if (!cur) return;
-  $('edName').textContent = cur.name + '.txt';
+  $('edName').textContent = showName(cur.name);
   $('edOrig').value = cur.text;
   $('edCorr').value = cur.corrected ?? cur.text;
   $('ed').style.display = 'block';
@@ -240,9 +246,21 @@ document.querySelector('#ed').addEventListener('click', async (e) => {
   }
 });
 
+// ---------- وصف النماذج ----------
+const MODEL_INFO = {
+  'sawt-dialect-small': 'مدرّب على اللهجات العربية، وسريع ويناسب معظم الهواتف. يُنصح به.',
+  'sawt-dialect-turbo': 'مدرّب على اللهجات وأدق بشكل واضح، لكنه أبطأ بنحو 3 مرات ويحتاج هاتفاً قوياً (ذاكرة 6GB أو أكثر).',
+  'whisper-small': 'نموذج Whisper الأصلي، مناسب للعربية الفصحى والإنجليزية، وأضعف مع اللهجات.',
+};
+function showModelInfo() { $('modelInfo').textContent = MODEL_INFO[$('model').value.split('/').pop()] || ''; }
+$('model').addEventListener('change', showModelInfo);
+
 // ---------- حفظ الإعدادات ----------
 for (const id of ['lang', 'model']) {
-  try { const v = localStorage.getItem('sawt_' + id); if (v) $(id).value = v; } catch {}
+  try {
+    const v = localStorage.getItem('sawt_' + id);
+    if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; // تجاهل اختيار قديم لم يعد موجوداً
+  } catch {}
   $(id).addEventListener('change', () => { try { localStorage.setItem('sawt_' + id, $(id).value); } catch {} });
 }
 
@@ -260,5 +278,10 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
+
+// طلب تخزين دائم حتى لا يحذف المتصفح الملفات أو النموذج عند امتلاء الذاكرة
+try { navigator.storage?.persist?.(); } catch {}
+
+showModelInfo();
 
 render();
