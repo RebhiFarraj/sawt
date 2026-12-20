@@ -73,12 +73,14 @@ header img{width:52px;height:52px;border-radius:14px}
         <option value="arabic">عربي + English</option>
         <option value="english">English</option>
       </select></div>
-    <div><label for="model">الدقة</label>
+    <div><label for="model">النموذج</label>
       <select id="model">
-        <option value="onnx-community/whisper-small">دقيق (240MB)</option>
-        <option value="onnx-community/whisper-base">سريع (80MB)</option>
+        <option value="RebhiFarraj/sawt-dialect-small">لهجات — خفيف (300MB)</option>
+        <option value="RebhiFarraj/sawt-dialect-turbo">لهجات — متقدم (890MB)</option>
+        <option value="onnx-community/whisper-small">فصحى وإنجليزي (240MB)</option>
       </select></div>
   </div>
+  <p id="modelInfo" class="soft" style="margin-top:10px;text-align:start"></p>
 </section>
 
 <style>
