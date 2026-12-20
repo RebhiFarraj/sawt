@@ -32,6 +32,12 @@ self.onmessage = async (e) => {
       self.postMessage({ type: 'ready' });
     }
 
+    if (msg.type === 'unload') {   // عند حذف نموذج من الهاتف
+      try { await asr?.dispose?.(); } catch {}
+      asr = null; loadedModel = null;
+      return;
+    }
+
     if (msg.type === 'run') {
       const out = await asr(msg.audio, {
         language: msg.language,
