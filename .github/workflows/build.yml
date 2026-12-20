@@ -1,0 +1,17 @@
+name: build-models
+# يجهّز نماذج اللهجات ويرفعها إلى Hugging Face. يُشغَّل يدوياً من تبويب Actions.
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install onnx onnxruntime numpy huggingface_hub
+      - run: python tools/build_models.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SAWT_WORK: /tmp/sawt_build
