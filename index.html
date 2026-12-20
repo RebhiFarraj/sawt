@@ -57,6 +57,8 @@ header img{width:52px;height:52px;border-radius:14px}
 #fileIn{position:absolute;width:1px;height:1px;opacity:0}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px;text-align:start}
 .opts label{font-size:14px;color:var(--soft)}
+#dict{margin-top:10px}
+#dictNote{margin-top:4px;font-size:13px}
 </style>
 <section class="stage">
   <button id="rec" type="button" aria-label="ابدأ التسجيل">
@@ -67,6 +69,8 @@ header img{width:52px;height:52px;border-radius:14px}
   <p class="or soft">أو</p>
   <label class="btn" for="fileIn">ارفع ملف صوت أو فيديو</label>
   <input id="fileIn" type="file" accept="audio/*,video/*">
+  <br><button id="dict" type="button">إملاء مباشر بدقة Google</button>
+  <p id="dictNote" class="soft">يحتاج إلى إنترنت، ويُرسَل الصوت إلى Google لتحويله إلى نص.</p>
   <div class="opts">
     <div><label for="lang">لغة الكلام</label>
       <select id="lang">
