@@ -166,6 +166,68 @@ $('rec').addEventListener('click', async () => {
   }, 500);
 });
 
+// ---------- الإملاء المباشر عبر Google (Web Speech API في Chrome) ----------
+// أدق مع اللهجات لأنه يستخدم محرّك Google، لكنه يحتاج إنترنت ويرسل الصوت إلى Google.
+const SpeechRec = self.SpeechRecognition || self.webkitSpeechRecognition;
+let dict = null, dictText = [], dictOn = false, dictLock = null, dictSession = false;
+if (!SpeechRec) { $('dict').style.display = 'none'; $('dictNote').style.display = 'none'; }
+
+function nowName(prefix) {
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  return `${prefix}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`;
+}
+
+function startDict() {
+  dict = new SpeechRec();
+  dict.lang = $('lang').value === 'english' ? 'en-US' : 'ar-JO';
+  dict.continuous = false;      // جملة في كل جلسة ثم إعادة تشغيل تلقائية (يتجنب تكرار النص على Android)
+  dict.interimResults = true;
+  dict.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) dictText.push(r[0].transcript.trim()); else interim += r[0].transcript;
+    }
+    $('live').textContent = dictText.join(' ') + (interim ? ' ' + interim : '');
+  };
+  dict.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { dictOn = false; toast('يجب السماح للتطبيق باستخدام الميكروفون'); }
+    else if (e.error === 'network') { dictOn = false; toast('الإملاء المباشر يحتاج إلى اتصال بالإنترنت'); }
+  };
+  dict.onend = () => {
+    if (dictOn) { try { dict.start(); } catch { dictOn = false; finishDict(); } }
+    else finishDict();
+  };
+  dict.start();
+}
+
+async function finishDict() {
+  if (!dictSession) return;  // يمنع الحفظ مرتين إذا وصل حدث الانتهاء أكثر من مرة
+  dictSession = false;
+  try { await dictLock?.release(); } catch {}
+  $('dict').textContent = 'إملاء مباشر بدقة Google';
+  setBusy(false);
+  const text = dictText.join(' ').trim();
+  if (!text) { hideWork(); toast('لم يُلتقط أي كلام'); return; }
+  const file = { id: Date.now().toString(36), name: await uniqueName(nowName('إملاء')), text, corrected: null, created: Date.now() };
+  await putFile(file);
+  hideWork();
+  await render();
+  toast('✅ تم الحفظ: ' + file.name);
+  openEditor(file.id);
+}
+
+$('dict').addEventListener('click', async () => {
+  if (dictOn) { dictOn = false; dict.stop(); return; }
+  if (busy) return;
+  dictText = []; dictOn = true; dictSession = true;
+  setBusy(true);
+  $('dict').textContent = 'إيقاف الإملاء';
+  showWork('🎙️ الإملاء جارٍ... تكلّم الآن', 0, 'اضغط «إيقاف الإملاء» عند الانتهاء');
+  try { dictLock = await navigator.wakeLock?.request('screen'); } catch {}
+  try { startDict(); } catch { dictOn = false; finishDict(); }
+});
+
 // ---------- رفع ملف ----------
 $('fileIn').addEventListener('change', (e) => {
   const f = e.target.files[0];
