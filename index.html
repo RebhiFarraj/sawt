@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>صوت إلى نص</title>
 <meta name="description" content="حوّل التسجيلات والدروس والمحاضرات إلى نص مكتوب، مجاناً وعلى جهازك بدون إنترنت.">
 <meta name="theme-color" content="#0a2540">
@@ -12,21 +12,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#0a2540;--card:#10305a;--line:#21477a;--ink:#ffffff;--soft:#b9cde6;--sky:#8fd3ff;--pink:#ff5c8a;color-scheme:dark}
+:root{--bg:#0a2540;--card:#10305a;--card2:#0d2a4e;--line:#21477a;--ink:#ffffff;--soft:#b9cde6;--sky:#8fd3ff;--pink:#ff5c8a;--field:#071b31;--ok:#7ee0a8;--warn:#ffd27a;color-scheme:dark}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f3f7fc;--card:#ffffff;--card2:#eaf2fb;--line:#cddcee;--ink:#0a2540;--soft:#4b6585;--sky:#1677c9;--pink:#e23d6c;--field:#ffffff;--ok:#18864b;--warn:#9a6400;color-scheme:light}
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}
-h1{font-size:30px;line-height:1.1;margin:10px 0 2px}
-h2{font-size:20px;margin:28px 0 10px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.15;margin:0}
+h2{font-size:21px;margin:0}
 p{margin:0}
 .soft{color:var(--soft);font-size:15px}
-button,select,label.btn{font:inherit;font-size:16px;border-radius:12px;min-height:46px;cursor:pointer}
-button,label.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button.main{background:var(--sky);color:#0a2540;border:0;font-weight:700}
-button:disabled{opacity:.45;cursor:default}
+button,select,label.btn,input[type=search],input[type=text]{font:inherit;font-size:17px;border-radius:14px;min-height:50px}
+button,label.btn{background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+button.main,label.main{background:var(--sky);color:#fff;border:0;font-weight:700}
+@media (prefers-color-scheme:dark){button.main,label.main{color:#0a2540}}
+button.wide,label.wide{width:100%}
+button.small{min-height:40px;font-size:15px;padding:4px 12px;border-radius:11px}
+button.danger{color:var(--pink);border-color:var(--pink);background:transparent}
+button:disabled,label.btn.off{opacity:.45;cursor:default;pointer-events:none}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-select{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:6px 10px;width:100%}
-textarea{width:100%;font:inherit;font-size:17px;line-height:1.8;background:#071b31;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+select,input[type=search],input[type=text]{background:var(--field);color:var(--ink);border:1px solid var(--line);padding:6px 12px;width:100%}
+textarea{width:100%;font:inherit;font-size:18px;line-height:1.9;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px;margin-top:16px}
+.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:20px;padding:2px 10px;border:1px solid currentColor}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -35,101 +46,155 @@ textarea{width:100%;font:inherit;font-size:17px;line-height:1.8;background:#071b
 
 <style>
 header{display:flex;align-items:center;gap:12px}
-header img{width:52px;height:52px;border-radius:14px}
-#net{margin-top:6px}
+header img{width:54px;height:54px;border-radius:15px}
+header .grow{flex:1}
+#net{margin-top:8px;color:var(--warn)}
+#install{margin-top:12px}
 </style>
 <header>
   <img src="icon-192.png" alt="">
-  <div>
+  <div class="grow">
     <h1>صوت إلى نص</h1>
-    <p class="soft">مجاني، ويتم التحويل على هاتفك نفسه، ولا يخرج صوتك إلى أي مكان.</p>
+    <p class="soft">حوّل كلامك وتسجيلاتك إلى نص مكتوب، مجاناً.</p>
   </div>
+  <button id="helpBtn" class="small" type="button" aria-label="طريقة الاستخدام">؟</button>
 </header>
-<p id="net" class="soft"></p>
+<p id="net"></p>
+<button id="install" class="main wide" type="button" hidden>📲 ثبّت التطبيق على الهاتف</button>
 
+<!-- الطريقة الأولى: على الهاتف نفسه -->
 <style>
-.stage{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 16px;text-align:center}
-#rec{width:150px;height:150px;border-radius:50%;background:var(--pink);color:#fff;border:0;font-size:20px;font-weight:700;flex-direction:column;margin:4px auto 10px;box-shadow:0 0 0 10px rgba(255,92,138,.18)}
+.recwrap{text-align:center;margin:10px 0 4px}
+#rec{width:150px;height:150px;border-radius:50%;background:var(--pink);color:#fff;border:0;font-size:20px;font-weight:700;flex-direction:column;margin:6px auto 6px;box-shadow:0 0 0 10px color-mix(in srgb,var(--pink) 18%,transparent)}
 #rec.on{background:#fff;color:var(--pink);animation:pulse 1.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(255,92,138,.05)}}
+@keyframes pulse{50%{box-shadow:0 0 0 22px color-mix(in srgb,var(--pink) 5%,transparent)}}
 #timer{font-size:22px;font-variant-numeric:tabular-nums;min-height:34px}
-.or{margin:14px 0 8px}
 #fileIn{position:absolute;width:1px;height:1px;opacity:0}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px;text-align:start}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .opts label{font-size:14px;color:var(--soft)}
-#dict{margin-top:10px}
-#dictNote{margin-top:4px;font-size:13px}
+#modelInfo{margin-top:8px}
 </style>
-<section class="stage">
-  <button id="rec" type="button" aria-label="ابدأ التسجيل">
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 17v3M9 21h6" stroke="currentColor" stroke-width="2"/></svg>
-    <span id="recLabel">سجّل</span>
-  </button>
-  <div id="timer"></div>
-  <p class="or soft">أو</p>
-  <label class="btn" for="fileIn">ارفع ملف صوت أو فيديو</label>
+<section class="card" aria-labelledby="offT">
+  <div class="cardhead">
+    <h2 id="offT">🎙️ تحويل على الهاتف</h2>
+    <span class="chip ok">بدون إنترنت · خصوصية تامة</span>
+  </div>
+  <p class="soft">يبقى صوتك على هاتفك ولا يُرسَل إلى أي مكان. مناسب للدروس والمحاضرات والملفات الطويلة.</p>
+  <div class="recwrap">
+    <button id="rec" type="button" aria-label="ابدأ التسجيل">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 17v3M9 21h6" stroke="currentColor" stroke-width="2"/></svg>
+      <span id="recLabel">سجّل</span>
+    </button>
+    <div id="timer"></div>
+  </div>
+  <label class="btn wide" id="fileBtn" for="fileIn">📁 اختر ملف صوت أو فيديو</label>
   <input id="fileIn" type="file" accept="audio/*,video/*">
-  <br><button id="dict" type="button">إملاء مباشر بدقة Google</button>
-  <p id="dictNote" class="soft">يحتاج إلى إنترنت، ويُرسَل الصوت إلى Google لتحويله إلى نص.</p>
   <div class="opts">
     <div><label for="lang">لغة الكلام</label>
       <select id="lang">
-        <option value="arabic">عربي + English</option>
-        <option value="english">English</option>
+        <option value="arabic">عربي (مع كلمات إنجليزية)</option>
+        <option value="english">إنجليزي</option>
       </select></div>
-    <div><label for="model">النموذج</label>
+    <div><label for="model">الدقة</label>
       <select id="model">
-        <option value="RebhiFarraj/sawt-dialect-small">لهجات — خفيف (300MB)</option>
-        <option value="RebhiFarraj/sawt-dialect-turbo">لهجات — متقدم (890MB)</option>
-        <option value="onnx-community/whisper-small">فصحى وإنجليزي (240MB)</option>
+        <option value="RebhiFarraj/sawt-dialect-small">جيدة — سريعة (300MB)</option>
+        <option value="RebhiFarraj/sawt-dialect-turbo">عالية — أبطأ (890MB)</option>
+        <option value="onnx-community/whisper-small">للفصحى والإنجليزي (240MB)</option>
       </select></div>
   </div>
-  <p id="modelInfo" class="soft" style="margin-top:10px;text-align:start"></p>
+  <p id="modelInfo" class="soft"></p>
 </section>
 
+<!-- الطريقة الثانية: إملاء عبر Google -->
+<section class="card" id="dictCard" aria-labelledby="onT">
+  <div class="cardhead">
+    <h2 id="onT">⚡ إملاء فوري</h2>
+    <span class="chip warn">يحتاج إنترنت · عبر Google</span>
+  </div>
+  <p class="soft" id="dictNote">الأدق مع اللهجات، ويظهر النص أثناء كلامك مباشرة. يُرسَل الصوت إلى Google لتحويله إلى نص.</p>
+  <button id="dict" class="wide" type="button" style="margin-top:12px">ابدأ الإملاء</button>
+</section>
+
+<!-- شريط العمل -->
 <style>
-#work{display:none;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.bar{height:10px;background:#071b31;border-radius:6px;overflow:hidden;margin:8px 0}
+#work{display:none}
+.bar{height:10px;background:var(--field);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
 .bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
-#live{white-space:pre-wrap;margin-top:10px;max-height:40vh;overflow:auto}
+#live{white-space:pre-wrap;margin-top:10px;max-height:40vh;overflow:auto;font-size:18px}
+#stop{margin-top:12px}
 </style>
-<section id="work" aria-live="polite">
-  <p id="workMsg"></p>
+<section id="work" class="card" aria-live="polite">
+  <p id="workMsg" style="font-weight:600"></p>
   <div class="bar"><i id="workBar"></i></div>
   <p class="soft" id="workSub"></p>
   <div id="live" dir="auto"></div>
+  <button id="stop" class="wide" type="button" hidden>⏸ إيقاف مؤقت (يُحفظ ما تم)</button>
 </section>
 
+<!-- الملفات -->
 <style>
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 10px}
+#q{margin-bottom:10px}
 #list{display:grid;gap:10px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px}
 .item .t{flex:1}
 .item b{display:block;overflow-wrap:anywhere}
-.tag{font-size:13px;color:#0a2540;background:var(--sky);border-radius:20px;padding:1px 9px;margin-inline-start:6px}
-#empty{color:var(--soft)}
+.tag{font-size:13px;color:#0a2540;background:var(--sky);border-radius:20px;padding:1px 9px;margin-inline-start:6px;font-weight:600}
+.tag.part{background:var(--warn)}
+.item .acts{display:flex;flex-direction:column;gap:6px}
+#empty,#noMatch{color:var(--soft)}
 </style>
-<h2>ملفاتي</h2>
+<div class="fhead"><h2>ملفاتي</h2><span id="count" class="soft"></span></div>
+<input id="q" type="search" placeholder="🔍 ابحث في الأسماء والنصوص" hidden>
 <div id="list"></div>
-<p id="empty">لا توجد ملفات بعد. سجّل أو ارفع ملفاً وسيظهر هنا.</p>
+<p id="empty">لا توجد ملفات بعد. سجّل أو اختر ملفاً وسيظهر هنا.</p>
+<p id="noMatch" hidden>لا توجد نتائج مطابقة.</p>
 
+<!-- المساحة والمشاركة -->
+<style>
+details.card summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between}
+details.card summary::after{content:"⌄";color:var(--soft)}
+details[open].card summary::after{content:"⌃"}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#usage{margin:10px 0}
+</style>
+<details class="card" id="storage">
+  <summary>💾 المساحة والنماذج المنزّلة</summary>
+  <p id="usage" class="soft"></p>
+  <div id="mlist"></div>
+  <p class="soft" style="margin-top:8px">حذف النموذج يوفّر المساحة، ويُنزَّل من جديد عند الحاجة إليه. ملفاتك النصية لا تتأثر.</p>
+</details>
+
+<section class="card">
+  <h2>🤝 شارك التطبيق</h2>
+  <p class="soft" style="margin:6px 0 12px">مجاني للجميع: الطلاب والأئمة والأطباء وغيرهم.</p>
+  <button id="shareApp" class="wide" type="button">إرسال رابط التطبيق</button>
+</section>
+
+<!-- شاشة التصحيح -->
 <style>
 #ed{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:5}
-#ed .in{max-width:720px;margin:0 auto;padding:16px}
-#ed h3{font-size:22px;margin:4px 0 12px;overflow-wrap:anywhere;text-align:right}
+#ed .in{max-width:720px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+#ed h3{font-size:22px;margin:4px 0 6px;overflow-wrap:anywhere;text-align:right}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.lbl{font-size:14px;color:var(--soft);margin-top:14px;display:block}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#0a2540;border-radius:12px;padding:10px 18px;font-weight:600;display:none;z-index:9}
+.lbl{font-size:15px;color:var(--soft);margin-top:16px;display:block}
+#renameBox{display:none;gap:8px;margin:6px 0}
+#edPartial{color:var(--warn);margin:6px 0}
 </style>
 <section id="ed" role="dialog" aria-modal="true" aria-labelledby="edName">
   <div class="in">
     <div class="row"><button id="edClose" type="button">→ رجوع</button></div>
     <h3 id="edName" dir="ltr"></h3>
+    <div class="row" style="margin-top:0"><button id="renameBtn" class="small" type="button">✏️ إعادة تسمية</button></div>
+    <div id="renameBox"><input id="renameIn" type="text" dir="auto" aria-label="الاسم الجديد"><button id="renameOk" class="main small" type="button">حفظ</button></div>
+    <p id="edPartial" hidden>هذا الملف لم يكتمل تحويله بعد. يمكنك متابعته من قائمة «ملفاتي».</p>
     <label class="lbl" for="edOrig">النص الأصلي (لا يتغيّر)</label>
     <textarea id="edOrig" rows="8" readonly dir="auto"></textarea>
     <div class="row">
       <button type="button" data-act="copyO">نسخ</button>
       <button type="button" data-act="dlO">تنزيل</button>
       <button type="button" data-act="shareO">مشاركة</button>
+      <button type="button" data-act="copyT" id="copyT">نسخ مع التوقيت</button>
     </div>
     <label class="lbl" for="edCorr">النسخة المصححة — صحّح فيها ما تريد</label>
     <textarea id="edCorr" rows="10" dir="auto"></textarea>
@@ -139,10 +204,44 @@ header img{width:52px;height:52px;border-radius:14px}
       <button type="button" data-act="dlC">تنزيل</button>
       <button type="button" data-act="shareC">مشاركة</button>
     </div>
-    <div class="row" style="margin-top:28px"><button type="button" data-act="del">حذف الملف</button></div>
+    <div class="row" style="margin-top:28px"><button class="danger" type="button" data-act="del">حذف الملف</button></div>
   </div>
 </section>
-<div id="toast"></div>
+
+<!-- نافذة تأكيد -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;max-width:440px;width:100%}
+.modal h2{margin-bottom:8px}
+.modal ol{margin:8px 0 0;padding-inline-start:22px}
+.modal li{margin-bottom:8px}
+</style>
+<div id="confirm" class="modal" role="dialog" aria-modal="true" aria-labelledby="cfT">
+  <div class="box">
+    <h2 id="cfT"></h2>
+    <p id="cfMsg" class="soft"></p>
+    <div class="row" style="margin-top:16px"><button id="cfYes" class="main" type="button"></button><button id="cfNo" type="button">إلغاء</button></div>
+  </div>
+</div>
+
+<!-- شاشة الترحيب -->
+<div id="welcome" class="modal" role="dialog" aria-modal="true" aria-labelledby="wT">
+  <div class="box">
+    <h2 id="wT">أهلاً بك في «صوت إلى نص»</h2>
+    <ol>
+      <li><b>تحويل على الهاتف:</b> اضغط «سجّل» أو اختر ملف صوت أو فيديو. يعمل بدون إنترنت، ويحتاج تنزيل النموذج أول مرة فقط.</li>
+      <li><b>إملاء فوري:</b> للكلام المباشر بدقة أعلى مع اللهجات، ويحتاج إنترنت.</li>
+      <li>تُحفظ النصوص في «ملفاتي»، ويمكنك تصحيحها مع الاحتفاظ بالنص الأصلي.</li>
+      <li>أبقِ الشاشة مفتوحة أثناء تحويل الملفات الطويلة. إذا انقطع التحويل، تابع من حيث توقف.</li>
+    </ol>
+    <button id="wGo" class="main wide" type="button" style="margin-top:14px">ابدأ</button>
+  </div>
+</div>
+
+<style>
+#toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;font-weight:600;display:none;z-index:9;max-width:92vw;text-align:center}
+</style>
+<div id="toast" role="status"></div>
 
 </main>
 
